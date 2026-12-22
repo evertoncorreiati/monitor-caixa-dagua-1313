@@ -65,7 +65,7 @@ def test_lixo_na_fila_vai_para_a_dlq_sem_travar(fila, corpo):
 
 @pytest.mark.parametrize("aberto,vazao,nivel,esperado", [
     (False, 3, 60, "vazamento"), (False, 0.5, 60, "nenhum"), (True, 10, 60, "nenhum"),
-    (True, 10, 19.9, "nivel_baixo"), (False, 3, 10, "vazamento"),
+    (True, 10, 19.9, "nivel_baixo"), (False, 3, 10, "vazamento"), (True, 10, 20, "nenhum"),
 ])
 def test_alertas(evento, aberto, vazao, nivel, esperado):
     leitura = Leitura(**evento(registro_aberto=aberto, vazao_l_min=vazao, nivel_pct=nivel))

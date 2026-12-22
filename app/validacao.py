@@ -15,7 +15,7 @@ from app.config import DEVICE_ID
 
 LIMITES = {"nivel_pct": (0.0, 100.0), "vazao_l_min": (0.0, 60.0)}
 VAZAO_VAZAMENTO = 0.5   # L/min saindo com o registro fechado
-NIVEL_BAIXO = 2.0      # % da caixa
+NIVEL_BAIXO = 20.0      # % da caixa
 
 Numero = Annotated[float, Field(strict=True, allow_inf_nan=False)]
 

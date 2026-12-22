@@ -1,0 +1,20 @@
+# Publica no Render, no plano gratuito, a imagem que o CI testou.
+services:
+  - type: web
+    name: monitor-caixa-dagua-1313
+    runtime: image
+    plan: free
+    region: oregon
+    image:
+      url: ghcr.io/evertoncorreiati/monitor-caixa-dagua-1313:1.0.0
+    healthCheckPath: /health
+    envVars:
+      - key: CONSUMIDOR_NA_API
+        value: "1"
+      - key: INTERVALO_FILA_S
+        value: "6"
+      # sync: false = o Render pergunta o valor na tela; ele não fica no GitHub
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false

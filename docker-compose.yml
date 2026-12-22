@@ -1,0 +1,62 @@
+# Sobe a arquitetura inteira: docker compose up -d --build
+name: monitor-1313
+
+x-app: &app
+  image: ghcr.io/evertoncorreiati/monitor-caixa-dagua-1313:1.0.0
+  build: .
+  environment:
+    DATABASE_URL: postgresql://monitor:${POSTGRES_PASSWORD:?crie o arquivo .env}@banco:5432/monitor
+    REDIS_URL: redis://fila:6379/0
+  depends_on:
+    banco: {condition: service_healthy}
+    fila: {condition: service_healthy}
+  restart: unless-stopped
+
+services:
+  api:
+    <<: *app
+    container_name: api-1313
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      retries: 12
+
+  consumidor:
+    <<: *app
+    container_name: consumidor-1313
+    command: ["python", "-m", "app.consumidor"]
+
+  # Só roda quando chamado: docker compose run --rm batch
+  batch:
+    <<: *app
+    command: ["python", "-m", "app.relatorio_diario"]
+    profiles: ["batch"]
+    restart: "no"
+
+  fila:
+    image: redis:7-alpine
+    container_name: fila-1313
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: ["dados-fila:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 10
+
+  banco:
+    image: postgres:17-alpine
+    container_name: banco-1313
+    environment:
+      POSTGRES_USER: monitor
+      POSTGRES_DB: monitor
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?crie o arquivo .env}
+    volumes: ["dados-banco:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "monitor", "-h", "localhost"]
+      interval: 3s
+      retries: 10
+
+volumes:
+  dados-fila:
+  dados-banco:

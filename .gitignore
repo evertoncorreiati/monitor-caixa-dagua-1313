@@ -1,0 +1,10 @@
+# Segredos nunca entram no Git
+.env
+.env.*
+!.env.example
+
+__pycache__/
+.pytest_cache/
+.venv/
+# Evidências ficam no relatório, não no repositório
+evidencias/

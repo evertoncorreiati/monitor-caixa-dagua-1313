@@ -1,0 +1,5 @@
+# Só o que está liberado abaixo entra na imagem
+*
+!app/
+!requirements.txt
+**/__pycache__/
